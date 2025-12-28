@@ -1,0 +1,70 @@
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.card h2 {
+  font-size: 2.4rem;
+}
+
+/* stat update animation */
+.stat-updating {
+  transform: translateY(-6px);
+  opacity: 0.65;
+  transition: transform 280ms ease, opacity 280ms ease;
+}
+
+.stat-value {
+  transition: transform 400ms ease, opacity 400ms ease;
+}
+
+.fade-in {
+  animation: fadeIn 420ms ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-body {
+  overflow: hidden;
+  padding: 1.25rem;
+}
+
+.time-filters .btn { margin-left: 6px; }
+.time-filters .btn.active { box-shadow: 0 6px 18px rgba(6,78,59,0.14); background-color: var(--primary-color) !important; border-color: var(--primary-color) !important; color: var(--text-on-dark) !important; }
+
+.empty-state { display:flex; align-items:center; justify-content:center; padding: 2.5rem; color: var(--text-secondary); }
+.empty-state .icon { font-size: 48px; color: var(--chart-frozen); margin-bottom: 0.5rem; }
+
+.flex-shrink-0 {
+  min-width: 0;
+}
+
+canvas {
+  max-height: 350px;
+}
+
+
+.text-danger, .spinner-border.text-danger { color: var(--primary-color) !important; }
+
+.alert-danger {
+  background-color: rgba(255,191,105,0.08);
+  color: var(--text-primary);
+  border-color: rgba(255,191,105,0.18);
+}
+
+@media (max-width: 768px) {
+  .fs-1 {
+    font-size: 2rem !important;
+  }
+
+  .card h2 {
+    font-size: 2rem;
+  }
+}

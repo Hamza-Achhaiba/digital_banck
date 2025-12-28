@@ -1,0 +1,267 @@
+<div class="container mt-4">
+
+  <h2 class="mb-4 text-dark">
+    <i class="bi bi-graph-up me-2" style="color: var(--primary-color)"></i>
+    Tableau de Bord - Statistiques
+  </h2>
+
+
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-danger" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+
+  <div *ngIf="errorMessage" class="alert alert-danger border-0 shadow-sm">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!loading && stats">
+
+    <div class="d-flex justify-content-end mb-3 align-items-center gap-2">
+      <div class="btn-group time-filters" role="group" aria-label="Filtre de période">
+        <button class="btn btn-sm btn-secondary" [class.active]="activeFilter==='today'" (click)="applyTimeFilter('today')">Aujourd'hui</button>
+        <button class="btn btn-sm btn-secondary" [class.active]="activeFilter==='week'" (click)="applyTimeFilter('week')">Semaine</button>
+        <button class="btn btn-sm btn-secondary" [class.active]="activeFilter==='month'" (click)="applyTimeFilter('month')">Mois</button>
+        <button class="btn btn-sm btn-secondary" [class.active]="activeFilter==='year'" (click)="applyTimeFilter('year')">Année</button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-primary" (click)="exportDashboard('csv')">Exporter CSV</button>
+        <button class="btn btn-sm btn-outline-primary" (click)="exportDashboard('pdf')">Exporter PDF</button>
+      </div>
+    </div>
+
+
+    <div class="row mb-4">
+
+      <div class="col-md-3 mb-3">
+        <div class="card text-white h-100 shadow-sm border-0" [ngClass]="{'stat-updating': updating}" style="background-color: var(--primary-color);">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <h6 class="text-uppercase text-white-50 mb-2">Total Clients</h6>
+                <h2 class="mb-0 fw-bold stat-value">{{ stats.totalClients }}</h2>
+                <small class="badge bg-success ms-2">+{{ stats.totalClients > 0 ? Math.round((stats.totalClients/10)) : 0 }}% vs mois précédent</small>
+              </div>
+              <div class="ms-3 flex-shrink-0">
+                <i class="bi bi-people fs-1 opacity-50"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="col-md-3 mb-3">
+        <div class="card text-white h-100 shadow-sm border-0" [ngClass]="{'stat-updating': updating}" style="background-color: var(--primary-color);">
+          <div class="card-body d-flex flex-column;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <h6 class="text-uppercase text-white-50 mb-2">Total Comptes</h6>
+                <h2 class="mb-0 fw-bold stat-value">{{ stats.totalComptes }}</h2>
+                <small class="badge bg-info ms-2">Objectif</small>
+              </div>
+              <div class="ms-3 flex-shrink-0">
+                <i class="bi bi-wallet2 fs-1 opacity-50"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="col-md-3 mb-3">
+        <div class="card text-white h-100 shadow-sm border-0" [ngClass]="{'stat-updating': updating}" style="background-color: var(--secondary-color);">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <h6 class="text-uppercase text-white-50 mb-2">Solde Total</h6>
+                <h2 class="mb-0 fw-bold stat-value">{{ stats.soldeTotal | number:'1.0-0' }}</h2>
+                <small class="text-white-50 ms-1">AVG: {{ (stats.soldeTotal / (stats.totalComptes||1)) | number:'1.0-0' }}</small>
+                <small class="text-white-50">MAD</small>
+              </div>
+              <div class="ms-3 flex-shrink-0">
+                <i class="bi bi-cash-stack fs-1 opacity-50"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="col-md-3 mb-3">
+        <div class="card text-white h-100 shadow-sm border-0" [ngClass]="{'stat-updating': updating}" style="background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <h6 class="text-uppercase text-white-50 mb-2">Moyenne/Compte</h6>
+                <h2 class="mb-0 fw-bold stat-value">{{ (stats.totalComptes ? (stats.soldeTotal / stats.totalComptes) : 0) | number:'1.0-0' }}</h2>
+                <small class="badge bg-success ms-2">+12% vs mois précédent</small>
+                <small class="text-white-50">MAD</small>
+              </div>
+              <div class="ms-3 flex-shrink-0">
+                <i class="bi bi-calculator fs-1 opacity-50"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="mb-0">Actions en attente</h6>
+              <small class="text-muted">Approbations / Opérations importantes</small>
+            </div>
+            <div class="text-end">
+              <div class="h4 mb-0">{{ pending?.pendingApprovals || 0 }}</div>
+              <small class="text-muted d-block">Approbations</small>
+              <div class="h4 mt-2 mb-0">{{ pending?.pendingLargeOperations || 0 }}</div>
+              <small class="text-muted d-block">Opérations importantes</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+
+      <div class="col-md-8 mb-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white border-0 pt-3">
+            <h5 class="mb-0 text-dark"><i class="bi bi-graph-up me-2" style="color: var(--primary-color)"></i> Tendance (Temps)</h5>
+          </div>
+          <div class="card-body" style="height: 360px; position: relative;">
+            <canvas baseChart
+                    [data]="areaChartData"
+                    [type]="'line'"
+                    [options]="areaChartOptions"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Trend area chart">
+            </canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white border-0 pt-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 text-dark"><i class="bi bi-speedometer2 me-2" style="color: var(--primary-color)"></i> Utilisation</h5>
+              <div class="text-end">
+                <small class="text-muted">Pending: {{ pending?.pendingLargeOperations || 0 }}</small>
+              </div>
+            </div>
+          </div>
+          <div class="card-body d-flex align-items-center justify-content-center" style="height: 360px; position: relative;">
+            <div style="width:100%; height:280px;">
+              <canvas baseChart
+                      [data]="radialChartData"
+                      [type]="'doughnut'"
+                      [options]="radialChartOptions"
+                      tabindex="0"
+                      role="img"
+                      aria-label="Radial progress chart">
+              </canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-dark">
+              <i class="bi bi-pie-chart-fill me-2" style="color: var(--primary-color)"></i>
+              Répartition des Comptes
+            </h5>
+            <div>
+              <button class="btn btn-sm btn-outline-secondary" (click)="refreshDistribution()">Rafraîchir</button>
+            </div>
+          </div>
+          <div class="card-body" style="height: 400px; position: relative;">
+            <canvas baseChart
+                    [data]="pieChartData"
+                    [type]="pieChartType"
+                    [options]="pieChartOptions">
+            </canvas>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white border-0 pt-3">
+            <h5 class="mb-0 text-dark">
+              <i class="bi bi-bar-chart-fill me-2" style="color: var(--primary-color)"></i>
+              Solde par Client
+            </h5>
+          </div>
+          <div class="card-body" style="height: 400px; position: relative;">
+            <canvas baseChart
+                    [data]="barChartData"
+                    [type]="barChartType"
+                    [options]="barChartOptions">
+            </canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white border-0">
+            <h5 class="mb-0 text-dark"><i class="bi bi-clock-history me-2" style="color: var(--primary-color)"></i> Transactions Récentes</h5>
+          </div>
+          <div class="card-body">
+            <div *ngIf="recentLoading" class="text-center my-3">
+              <div class="spinner-border text-danger" role="status"></div>
+            </div>
+            <div *ngIf="!recentLoading && recentTransactions.length === 0" class="text-center text-muted py-3">Aucune transaction récente</div>
+            <div *ngIf="!recentLoading && recentTransactions.length > 0" class="table-responsive">
+              <table class="table table-striped">
+                <thead class="bg-light">
+                  <tr>
+                    <th>ID Transaction</th>
+                    <th>Client</th>
+                    <th>Type</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let t of recentTransactions">
+                    <td>{{ t.id }}</td>
+                    <td>{{ t.client }}</td>
+                    <td>{{ t.type === 'DEBIT' ? 'Débit' : (t.type === 'CREDIT' ? 'Crédit' : t.type) }}</td>
+                    <td>{{ t.montant | number:'1.2-2' }} MAD</td>
+                    <td>{{ t.statut }}</td>
+                    <td>{{ t.date | date:'dd/MM/yyyy HH:mm' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer bg-white text-end">
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="exportTransactions('csv')">Export CSV</button>
+            <button class="btn btn-sm btn-outline-primary" (click)="exportTransactions('pdf')">Export PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div class="container mt-3">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0">Journal d'audit (Admin)</h5>
+    </div>
+    <div class="card-body">
+      <div *ngIf="loading" class="text-center py-3"><div class="spinner-border text-danger"></div></div>
+      <div *ngIf="!loading && audits.length === 0" class="text-muted py-3">Aucune entrée d'audit</div>
+      <div *ngIf="!loading && audits.length>0" class="table-responsive">
+        <table class="table table-striped">
+          <thead><tr><th>Admin</th><th>Action</th><th>Date & heure</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let a of audits">
+              <td>{{ a.username }}</td>
+              <td>{{ a.action }}</td>
+              <td>{{ a.actionDate | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

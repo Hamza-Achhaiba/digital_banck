@@ -1,0 +1,67 @@
+<aside class="app-sidebar" [class.expanded]="isExpanded" *ngIf="isAuthenticated">
+  <div class="sidebar-top">
+    <button class="toggle-btn" (click)="toggleSidebar()" aria-label="Toggle sidebar" [attr.aria-pressed]="isExpanded">
+      <i class="bi" [ngClass]="isExpanded ? 'bi-chevron-left' : 'bi-list'"></i>
+    </button>
+    <a class="brand" routerLink="/" title="Banque Digitale" [attr.aria-label]="'Banque Digitale'">
+      <i class="bi bi-bank2"></i>
+      <span class="brand-text">Banque Digitale</span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul>
+      <li *ngIf="isAdmin" routerLinkActive="active">
+        <a routerLink="/dashboard" title="Dashboard">
+          <i class="bi bi-graph-up"></i>
+          <span class="label">Dashboard</span>
+        </a>
+      </li>
+
+      <li *ngIf="isAdmin" class="has-submenu" [class.open]="isExpanded">
+        <a href="#" (click)="$event.preventDefault()" title="Clients">
+          <i class="bi bi-people"></i>
+          <span class="label">Clients</span>
+        </a>
+        <ul class="submenu" *ngIf="isExpanded">
+          <li><a routerLink="/clients" title="Rechercher clients"><i class="bi bi-search"></i><span class="label">Rechercher</span></a></li>
+          <li><a routerLink="/new-client" title="Nouveau client"><i class="bi bi-person-plus"></i><span class="label">Nouveau</span></a></li>
+        </ul>
+      </li>
+
+      <li *ngIf="isAdmin" routerLinkActive="active">
+        <a routerLink="/accounts" title="Comptes">
+          <i class="bi bi-wallet2"></i>
+          <span class="label">Comptes</span>
+        </a>
+      </li>
+
+      <li *ngIf="isAdmin" routerLinkActive="active">
+        <a routerLink="/admin/audit" title="Audit">
+          <i class="bi bi-journal-text"></i>
+          <span class="label">Audit</span>
+        </a>
+      </li>
+
+      <li *ngIf="isClient" routerLinkActive="active">
+        <a (click)="goToMyAccounts()" title="Mes comptes">
+          <i class="bi bi-wallet2"></i>
+          <span class="label">Mes comptes</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <img *ngIf="isAuthenticated" [src]="avatarUrl" class="rounded-circle" width="36" height="36" alt="avatar">
+      <div class="user-meta">
+        <strong>{{ userName }}</strong>
+        <div><span class="badge" [ngClass]="isAdmin ? 'bg-danger' : 'bg-secondary'">{{ isAdmin ? 'Admin' : 'Client' }}</span></div>
+      </div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn btn-sm btn-outline-danger w-100" (click)="logout()"><i class="bi bi-box-arrow-right me-1"></i><span class="label">Déconnexion</span></button>
+    </div>
+  </div>
+</aside>

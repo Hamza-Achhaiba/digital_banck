@@ -1,0 +1,90 @@
+<div class="container">
+  <div class="card col-md-6 offset-3 mt-3 shadow-lg border-0">
+    <div class="card-header text-white border-0" style="background: var(--primary-color);">
+      <h5 class="mb-0">New Client</h5>
+    </div>
+    <div class="card-body bg-light">
+      <form [formGroup]="newClientFormGroup" (ngSubmit)="handleSaveClient()">
+
+
+        <div class="mb-3">
+          <label class="form-label text-dark fw-semibold">Nom:</label>
+          <input type="text"
+                 formControlName="nom"
+                 class="form-control border-secondary"
+                 [class.border-danger]="newClientFormGroup.get('nom')?.touched && newClientFormGroup.get('nom')?.invalid">
+
+          <span class="text-danger small mt-1 d-block"
+                *ngIf="newClientFormGroup.get('nom')?.touched
+                && newClientFormGroup.get('nom')?.errors?.['required']">
+            ⚠️ Name is required
+          </span>
+
+          <span class="text-danger small mt-1 d-block"
+                *ngIf="newClientFormGroup.get('nom')?.touched
+                && newClientFormGroup.get('nom')?.errors?.['minlength']">
+            ⚠️ Minimum 4 characters
+          </span>
+        </div>
+
+
+        <div class="mb-3">
+          <label class="form-label text-dark fw-semibold">Email:</label>
+          <input type="text"
+                 formControlName="email"
+                 class="form-control border-secondary"
+                 [class.border-danger]="newClientFormGroup.get('email')?.touched && newClientFormGroup.get('email')?.invalid">
+
+          <span class="text-danger small mt-1 d-block"
+                *ngIf="newClientFormGroup.get('email')?.touched
+                && newClientFormGroup.get('email')?.errors?.['required']">
+            ⚠️ Email is required
+          </span>
+
+          <span class="text-danger small mt-1 d-block"
+                *ngIf="newClientFormGroup.get('email')?.touched
+                && newClientFormGroup.get('email')?.errors?.['email']">
+            ⚠️ Email is not valid
+          </span>
+        </div>
+
+        <button [disabled]="newClientFormGroup.invalid"
+          type="submit"
+          class="btn btn-danger w-100 fw-semibold">
+          Save Client
+        </button>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card { background-color: var(--surface) !important; border-radius: 12px; }
+
+  .card-header { background-color: var(--primary-color) !important; border-radius: 12px 12px 0 0 !important; padding: 1.25rem; }
+
+  .card-body { background-color: var(--surface) !important; padding: 2rem; }
+
+  .form-label { color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem; }
+
+  .form-control { border: 2px solid rgba(209,213,219,1); border-radius: 8px; padding: 0.75rem; transition: all 0.3s ease; }
+
+  .form-control:focus { border-color: var(--primary-color); box-shadow: 0 0 0 0.2rem rgba(249,115,22,0.12); outline: none; }
+
+  .form-control.border-danger { border-color: var(--primary-color) !important; }
+
+  .text-danger { color: var(--primary-color) !important; font-size: 0.875rem; }
+
+  .btn-danger { background-color: var(--primary-color); border-color: var(--primary-color); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .btn-danger:hover:not(:disabled) { background-color: var(--primary-dark); border-color: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(5,63,51,0.18); }
+
+  .btn-danger:disabled { background-color: var(--text-secondary); border-color: var(--text-secondary); cursor: not-allowed; opacity: 0.6; }
+
+  .shadow-lg { box-shadow: 0 10px 25px rgba(31, 41, 55, 0.08) !important; }
+
+  .card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+
+  .card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(31, 41, 55, 0.12) !important; }
+</style>

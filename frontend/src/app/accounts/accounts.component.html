@@ -1,0 +1,182 @@
+<div class="container mt-2">
+  <div class="row">
+
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white border-0">
+          <h5 class="mb-0">
+            <i class="bi bi-wallet2 me-2"></i>
+            Rechercher un Compte
+          </h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="accountFormGroup" (ngSubmit)="handleSearchAccount()">
+            <div class="input-group mb-3">
+              <span class="input-group-text bg-light border-0">
+                <i class="bi bi-search"></i>
+              </span>
+              <input type="text" formControlName="accountId" class="form-control border-0 shadow-sm" placeholder="Entrez l'ID du compte">
+              <button class="btn btn-danger" type="submit">
+                Rechercher
+              </button>
+            </div>
+          </form>
+
+          <ng-template #errorTemplate>
+            <ng-container *ngIf="errorMessage; else loading">
+              <div class="alert alert-danger border-0 shadow-sm">{{ errorMessage }}</div>
+            </ng-container>
+            <ng-template #loading>
+              <div class="text-center text-muted">
+                <div class="spinner-border spinner-border-sm text-danger me-2"></div>
+                Chargement...
+              </div>
+            </ng-template>
+          </ng-template>
+
+          <ng-container *ngIf="accountObservable | async as accountDetails">
+            <div class="alert alert-light border border-secondary mt-3">
+              <div class="mb-2">
+                <small class="text-muted">Account ID</small>
+                <p class="mb-0 fw-bold text-dark">{{ accountDetails.accountId }}</p>
+              </div>
+              <div>
+                <small class="text-muted">Solde</small>
+                <h4 class="mb-0 text-danger fw-bold">{{ accountDetails.balance | number:'1.2-2' }} <small class="text-muted">MAD</small></h4>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="bg-light">
+                <tr>
+                  <th class="text-dark">ID</th>
+                  <th class="text-dark">Date</th>
+                  <th class="text-dark">Type</th>
+                  <th class="text-end text-dark">Montant</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let op of accountDetails.accountOperationDTOS">
+                  <td class="text-muted small">{{ op.id }}</td>
+                  <td class="text-dark">{{ op.operationDate | date:'dd-MM-yyyy' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="op.type === 'DEBIT' ? 'bg-danger' : 'bg-secondary'">
+                      {{ op.type }}
+                    </span>
+                  </td>
+                  <td class="text-end fw-semibold" [ngClass]="op.type === 'DEBIT' ? 'text-danger' : 'text-dark'">
+                    {{ op.amount | number:'1.2-2' }}
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <ul class="nav nav-pills">
+              <li *ngFor="let item of [].constructor(accountDetails.totalPages); let page = index">
+                <a class="btn btn-sm ms-1 mt-1"
+                   [ngClass]="page === currentPage ? 'btn-danger' : 'btn-outline-secondary'"
+                   (click)="gotoPage(page)">
+                  {{ page }}
+                </a>
+              </li>
+            </ul>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0" *ngIf="accountObservable | async as accountDetails">
+        <div class="card-header bg-danger text-white border-0 d-flex align-items-center justify-content-between">
+          <h5 class="mb-0">
+            <i class="bi bi-arrow-left-right me-2"></i>
+            Opérations
+          </h5>
+            <div>
+            <span class="badge bg-light text-dark me-2">Statut: {{ accountDetails.status || 'ACTIVE' }}</span>
+            <button *ngIf="authService.isAdmin()" class="btn btn-sm btn-outline-light me-1" (click)="activateAccount(accountDetails.accountId)">Activer</button>
+            <button *ngIf="authService.isAdmin()" class="btn btn-sm btn-outline-light" (click)="suspendAccount(accountDetails.accountId)">Suspendre</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div *ngIf="errorMessage" class="alert alert-danger border-0 shadow-sm">
+            {{ errorMessage }} <button class="btn-close float-end" aria-label="Close" (click)="errorMessage=''" ></button>
+          </div>
+          <div *ngIf="successMessage" class="alert alert-success border-0 shadow-sm">
+            {{ successMessage }} <button class="btn-close float-end" aria-label="Close" (click)="successMessage=''" ></button>
+          </div>
+          <!-- Transfer error modal -->
+          <div *ngIf="showErrorModal" class="modal-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:1050;">
+            <div class="card" style="width:420px;">
+              <div class="card-header bg-danger text-white">Erreur de virement</div>
+              <div class="card-body">
+                <p class="mb-3">{{ errorModalMessage }}</p>
+                <div class="text-end">
+                  <button class="btn btn-secondary me-2" (click)="closeErrorModal()">Fermer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <form [formGroup]="operationsFormGroup" (ngSubmit)="handleAccountOperation()">
+
+            <div class="mb-3">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio"
+                       formControlName="operationType" value="DEBIT" id="debit">
+                <label class="form-check-label text-dark" for="debit">
+                  <i class="bi bi-arrow-down-circle text-danger me-1"></i>
+                  DÉBIT
+                </label>
+              </div>
+
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio"
+                       formControlName="operationType" value="CREDIT" id="credit">
+                <label class="form-check-label text-dark" for="credit">
+                  <i class="bi bi-arrow-up-circle text-secondary me-1"></i>
+                  CRÉDIT
+                </label>
+              </div>
+
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio"
+                       formControlName="operationType" value="TRANSFER" id="transfer">
+                <label class="form-check-label text-dark" for="transfer">
+                  <i class="bi bi-arrow-left-right text-dark me-1"></i>
+                  VIREMENT
+                </label>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label text-dark">Montant</label>
+              <input type="number" formControlName="amount" class="form-control border-danger" placeholder="Montant">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label text-dark">Description</label>
+              <input type="text" formControlName="description" class="form-control border-danger" placeholder="Description">
+            </div>
+
+            <div class="mb-3" *ngIf="operationsFormGroup.value.operationType === 'TRANSFER'">
+              <label class="form-label text-dark">Compte Destination</label>
+              <input type="text" formControlName="accountDestination" class="form-control border-danger" placeholder="ID du compte destination">
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-danger btn-lg shadow-sm"
+                      [disabled]="operationsFormGroup.invalid || accountDetails.status === 'SUSPENDED'">
+                <i class="bi bi-check-circle me-2"></i>
+                Confirmer l'Opération
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

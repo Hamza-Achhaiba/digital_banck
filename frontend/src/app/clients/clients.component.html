@@ -1,0 +1,133 @@
+<div class="container mt-3">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white border-0">
+      <h5 class="mb-0">
+        <i class="bi bi-people me-2"></i>
+        Gestion des Clients
+      </h5>
+    </div>
+    <div class="card-body">
+
+
+      <form [formGroup]="searchformGroup" (ngSubmit)="handleSearchClients()">
+        <div class="input-group mb-3">
+          <span class="input-group-text bg-light border-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text" formControlName="keyword" class="form-control border-0 shadow-sm" placeholder="Rechercher un client...">
+          <button class="btn btn-danger" type="submit">
+            Rechercher
+          </button>
+        </div>
+      </form>
+
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="bg-light">
+          <tr>
+            <th class="text-dark">ID</th>
+            <th class="text-dark">Nom</th>
+            <th class="text-dark">Email</th>
+            <th class="text-dark">Statut</th>
+            <th class="text-dark">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <ng-container *ngFor="let client of clients | async; trackBy: trackByClientId">
+            <tr>
+              <td class="text-muted">{{ client.id }}</td>
+
+
+              <td *ngIf="editingClientId !== client.id" class="fw-semibold text-dark">
+                {{ client.nom }}
+              </td>
+              <td *ngIf="editingClientId === client.id">
+                <input type="text" [formControl]="getNomControl()" class="form-control border-danger">
+              </td>
+
+
+              <td *ngIf="editingClientId !== client.id" class="text-muted">{{ client.email }}</td>
+              <td *ngIf="editingClientId === client.id">
+                <input type="email" [formControl]="getEmailControl()" class="form-control border-danger">
+              </td>
+
+              <td>
+                <span *ngIf="client.status === 'ACTIVATED'" class="badge bg-success">Activé</span>
+                <span *ngIf="client.status === 'SUSPENDED'" class="badge bg-danger">Suspendu</span>
+                <span *ngIf="client.status === 'CREATED' || !client.status" class="badge bg-secondary text-dark">Créé</span>
+              </td>
+
+              <td>
+                <button *ngIf="editingClientId !== client.id" class="btn btn-sm btn-outline-secondary me-1" (click)="startEdit(client)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button *ngIf="editingClientId === client.id" class="btn btn-sm btn-danger me-1" (click)="saveEdit(client)">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button *ngIf="editingClientId === client.id" class="btn btn-sm btn-secondary me-1" (click)="cancelEdit()">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+
+                <button *ngIf="authService.isAdmin()" class="btn btn-sm btn-outline-danger me-1" (click)="handleDeleteClient(client)">
+                  <i class="bi bi-trash"></i>
+                </button>
+
+                <button *ngIf="authService.isAdmin() && client.status === 'SUSPENDED'" class="btn btn-sm btn-success me-1" (click)="activateClient(client)">
+                  <i class="bi bi-check2-circle"></i> Activer
+                </button>
+
+                <button *ngIf="authService.isAdmin() && client.status === 'ACTIVATED'" class="btn btn-sm btn-warning me-1" (click)="suspendClient(client)">
+                  <i class="bi bi-slash-circle"></i> Suspendre
+                </button>
+
+                <button class="btn btn-sm btn-secondary me-1" (click)="toggleAccounts(client)">
+                  <i class="bi bi-list-ul me-1"></i>
+                  Comptes
+                </button>
+
+                <button class="btn btn-sm btn-danger" (click)="handleClientAccounts(client)">
+                  <i class="bi bi-arrow-right-circle me-1"></i>
+                  Ouvrir
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="expandedClientId === client.id">
+              <td colspan="5">
+                <div *ngIf="loadingAccountsFor === client.id" class="text-center py-3">
+                  <div class="spinner-border text-danger" role="status"></div>
+                </div>
+                <div *ngIf="accountsByClient[client.id] && accountsByClient[client.id].length === 0" class="text-muted py-3">Aucun compte pour ce client</div>
+                <div class="row" *ngIf="accountsByClient[client.id] && accountsByClient[client.id].length > 0">
+                  <div class="col-md-4 mb-3" *ngFor="let c of accountsByClient[client.id]">
+                    <div class="card h-100 shadow-sm border-0">
+                      <div class="card-header">
+                        <strong>{{ c.type === 'COURANT' ? 'Compte Courant' : (c.type === 'EPARGNE' ? 'Compte Épargne' : c.type) }}</strong>
+                        <span class="badge bg-light text-dark ms-2">{{ c.status || 'ACTIVATED' }}</span>
+                      </div>
+                      <div class="card-body">
+                        <p class="mb-1 small text-muted">ID: <span class="font-monospace text-dark">{{ c.id }}</span></p>
+                        <h5 class="mb-1 text-danger fw-bold">{{ c.balance | number:'1.2-2' }} MAD</h5>
+                        <p class="mb-0 small text-muted">Créé le: {{ c.createdAt | date:'dd/MM/yyyy' }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+
+          <tr *ngIf="(clients | async)?.length === 0">
+            <td colspan="5" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              Aucun client trouvé
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+
+:host {
+  display: block;
+}
+
+.login-fullscreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.login-fullscreen .container { margin: 0; max-width: 100%; }
+
+@media (min-width: 600px) and (max-width: 700px) {
+  .login-fullscreen .card { transform: translate(-18px, -12px); }
+}
+
+@media (min-width: 768px) {
+  .login-fullscreen .card { transform: translate(-100px, -28px); }
+}
+
+
+
+

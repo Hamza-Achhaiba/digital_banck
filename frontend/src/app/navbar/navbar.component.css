@@ -1,0 +1,51 @@
+/* Exemple simple de style pour navbar */
+.navbar {
+  margin-bottom: 20px;
+}
+
+/* Sidebar layout */
+.app-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 72px; /* collapsed width */
+  background: var(--primary-color);
+  color: var(--text-on-dark);
+  display: flex;
+  flex-direction: column;
+  transition: width 220ms ease;
+  z-index: 1030;
+}
+.app-sidebar.expanded { width: 220px; }
+
+.app-sidebar .sidebar-top { display:flex; align-items:center; gap:8px; padding:12px; }
+.app-sidebar .brand { color: var(--text-on-dark); text-decoration:none; display:flex; align-items:center; gap:10px; }
+.app-sidebar .brand .brand-text { font-weight:700; opacity:1; transition: opacity 200ms ease, transform 200ms ease; }
+.app-sidebar:not(.expanded) .brand .brand-text { opacity:0; transform: translateX(-8px); pointer-events:none; }
+
+.toggle-btn{ background:transparent; border:none; color:var(--text-on-dark); font-size:1.1rem; cursor:pointer }
+
+.sidebar-nav{ flex:1; overflow:auto; padding-top:8px }
+.sidebar-nav ul{ list-style:none; margin:0; padding:0 }
+.sidebar-nav li{ }
+.sidebar-nav a{ display:flex; align-items:center; gap:10px; padding:10px 12px; color:var(--text-on-dark); text-decoration:none }
+.sidebar-nav a .label{ white-space:nowrap; opacity:1; transition: opacity 200ms ease, transform 200ms ease }
+.app-sidebar:not(.expanded) .sidebar-nav a .label{ opacity:0; transform: translateX(-8px); pointer-events:none }
+.sidebar-nav a i{ font-size:1.1rem }
+.sidebar-nav li.active > a, .sidebar-nav a:hover { background: rgba(255,255,255,0.06) }
+
+.submenu { padding-left: 12px; overflow: hidden; transition: max-height 220ms ease; }
+.app-sidebar:not(.expanded) .submenu { max-height: 0; }
+.app-sidebar.expanded .submenu { max-height: 200px; }
+
+.sidebar-footer{ padding:12px; border-top:1px solid rgba(255,255,255,0.04); }
+.user-info{ display:flex; align-items:center; gap:10px }
+.user-meta{ opacity:1; transition: opacity 200ms ease }
+.app-sidebar:not(.expanded) .user-meta{ opacity:0 }
+
+/* ensure content area doesn't hide under sidebar */
+:host ::ng-deep body { padding-left: 72px; transition: padding-left 220ms ease }
+.app-sidebar.expanded ~ * :host ::ng-deep body { padding-left: 220px }
+
+/* tooltips for collapsed mode using title attribute, default browser tooltip is acceptable */

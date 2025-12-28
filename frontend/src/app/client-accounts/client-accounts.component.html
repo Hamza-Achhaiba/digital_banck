@@ -1,0 +1,114 @@
+<div class="container mt-3">
+
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-danger" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2 text-muted">Chargement des données...</p>
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="alert alert-danger border-0 shadow-sm">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>Erreur:</strong> {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!loading && client">
+
+    <div class="card mb-4 shadow-sm border-0">
+      <div class="card-header bg-dark text-white border-0">
+        <h5 class="mb-0">
+          <i class="bi bi-person-circle me-2"></i>
+          Informations Client
+        </h5>
+      </div>
+      <div class="card-body bg-light">
+        <div class="row align-items-center">
+          <div class="col-md-3">
+            <p class="mb-1"><strong class="text-dark">ID :</strong> <span class="text-muted">{{ client.id }}</span></p>
+          </div>
+          <div class="col-md-3">
+            <p class="mb-1"><strong class="text-dark">Nom :</strong> <span class="text-dark">{{ client.nom }}</span></p>
+          </div>
+          <div class="col-md-4">
+            <p class="mb-1"><strong class="text-dark">Email :</strong> <span class="text-muted">{{ client.email }}</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0 text-dark">
+        <i class="bi bi-wallet2 me-2 text-danger"></i>
+        Comptes Bancaires
+      </h4>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-dark rounded-pill">{{ comptes.length }} compte(s)</span>
+        <a *ngIf="clientId && auth.isAdmin()" class="btn btn-sm btn-outline-danger" [routerLink]="['/clients', clientId, 'new-account']">
+          <i class="bi bi-plus-lg me-1"></i>
+          Ajouter un compte
+        </a>
+      </div>
+    </div>
+
+    <div *ngIf="comptes.length === 0" class="alert alert-secondary border-0 shadow-sm">
+      <i class="bi bi-exclamation-triangle me-2"></i>
+      <strong>Aucun compte</strong> trouvé pour ce client.
+    </div>
+
+    <div class="row" *ngIf="comptes.length > 0">
+      <div class="col-md-6 mb-3" *ngFor="let compte of comptes">
+        <div class="card h-100 shadow-sm border-0" [ngClass]="compte.type === 'COURANT' ? 'border-start border-danger border-4' : 'border-start border-secondary border-4'">
+          <div class="card-header border-0" [ngClass]="compte.type === 'COURANT' ? 'bg-danger text-white' : 'bg-secondary text-white'">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>
+                <i [ngClass]="compte.type === 'COURANT' ? 'bi bi-credit-card' : 'bi bi-piggy-bank'" class="me-2"></i>
+                {{ compte.type === 'COURANT' ? 'Compte Courant' : 'Compte Épargne' }}
+              </strong>
+              <span class="badge bg-white text-dark">{{ compte.status || 'ACTIF' }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <small class="text-muted">ID du compte</small>
+              <p class="mb-0 small font-monospace text-dark">{{ compte.id }}</p>
+            </div>
+
+            <div class="mb-2">
+              <small class="text-muted">Solde</small>
+              <h4 class="mb-0 text-danger fw-bold">
+                {{ compte.balance | number:'1.2-2' }} <small class="text-muted">MAD</small>
+              </h4>
+            </div>
+
+            <div class="mb-3">
+              <small class="text-muted">Date de création</small>
+              <p class="mb-0 text-dark">{{ compte.createdAt | date:'dd/MM/yyyy' }}</p>
+            </div>
+
+            <div *ngIf="compte.type === 'COURANT' && compte.overDraft" class="alert alert-light border border-secondary py-2 mb-3">
+              <small class="text-dark">
+                <i class="bi bi-info-circle me-1 text-danger"></i>
+                <strong>Découvert :</strong> {{ compte.overDraft | number:'1.2-2' }} MAD
+              </small>
+            </div>
+
+
+            <div *ngIf="compte.type === 'EPARGNE' && compte.interestRate" class="alert alert-light border border-secondary py-2 mb-3">
+              <small class="text-dark">
+                <i class="bi bi-percent me-1 text-danger"></i>
+                <strong>Taux d'intérêt :</strong> {{ compte.interestRate }}%
+              </small>
+            </div>
+
+            <button class="btn btn-danger w-100 shadow-sm" (click)="viewDetails(compte)">
+              <i class="bi bi-eye me-2"></i>
+              Voir les détails et opérations
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

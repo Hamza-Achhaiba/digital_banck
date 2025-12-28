@@ -1,0 +1,65 @@
+<aside class="sidebar" *ngIf="isAuthenticated">
+  <div class="sidebar-top">
+    <div class="logo">
+      <i class="bi bi-piggy-bank-fill logo-icon"></i>
+      <span class="app-name">Banque Nexa</span>
+    </div>
+  </div>
+
+  <nav class="nav-items">
+    <ul>
+      <li *ngIf="isAdmin">
+        <a routerLink="/dashboard" routerLinkActive="active">
+          <i class="bi bi-graph-up"></i>
+          <span>Tableau de bord</span>
+        </a>
+      </li>
+
+      <li *ngIf="isAdmin" class="has-sub">
+        <a>
+          <i class="bi bi-people"></i>
+          <span>Clients</span>
+        </a>
+        <ul class="sub">
+          <li><a routerLink="/clients"><i class="bi bi-search"></i> Rechercher</a></li>
+          <li><a routerLink="/new-client"><i class="bi bi-person-plus"></i> Nouveau client</a></li>
+        </ul>
+      </li>
+
+      <li *ngIf="isAdmin">
+        <a routerLink="/accounts" routerLinkActive="active">
+          <i class="bi bi-wallet2"></i>
+          <span>Comptes</span>
+        </a>
+      </li>
+      <li *ngIf="isAdmin">
+        <a routerLink="/admin/audit" routerLinkActive="active">
+          <i class="bi bi-journal-text"></i>
+          <span>Audit</span>
+        </a>
+      </li>
+
+      <li *ngIf="isClient">
+        <a (click)="goToMyAccounts()" style="cursor:pointer;">
+          <i class="bi bi-wallet2"></i>
+          <span>Mes comptes</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="user">
+      <i class="bi bi-person-circle user-icon"></i>
+      <div class="user-info">
+        <div class="name">{{ userName }}</div>
+        <div class="role" [ngClass]="isAdmin ? 'admin' : 'client'">{{ isAdmin ? 'Admin' : 'Client' }}</div>
+      </div>
+    </div>
+
+    <button class="btn btn-logout" (click)="logout()">
+      <i class="bi bi-box-arrow-right"></i>
+      Déconnexion
+    </button>
+  </div>
+</aside>
